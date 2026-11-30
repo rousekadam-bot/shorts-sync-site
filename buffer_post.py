@@ -112,7 +112,7 @@ def main():
         except Exception as e:  # noqa: BLE001
             failed = True
             print(f"CHYBA {v.name}: {e}", file=sys.stderr)
-        time.sleep(5)
+        time.sleep(60)  # ať jdou díly na TikTok popořadě
     POSTED.write_text(json.dumps(posted, indent=2, ensure_ascii=False))
     if failed:
         sys.exit(1)
