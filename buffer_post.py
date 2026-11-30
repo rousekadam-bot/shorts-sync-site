@@ -33,7 +33,7 @@ def gql(query, variables=None):
     except ValueError:
         raise RuntimeError(f"Buffer HTTP {r.status_code}: {r.text[:300]}")
     if data.get("errors"):
-        raise RuntimeError(f"Buffer chyba: {json.dumps(data['errors'], ensure_ascii=False)[:800]}")
+        raise RuntimeError(f"Buffer chyba: {json.dumps(data['errors'], ensure_ascii=False)[:2500]}")
     return data["data"]
 
 
@@ -103,7 +103,7 @@ def main():
                   ... on PostActionSuccess { post { id status } }
                   ... on MutationError { message }
                 } }""", {"i": {"text": text, "channelId": channel, "schedulingType": "automatic",
-                               "mode": mode, "assets": {"videos": [{"url": url}]}}})["createPost"]
+                               "mode": mode, "assets": {"video": {"url": url}}}})["createPost"]
             if "post" not in res:
                 raise RuntimeError(res.get("message", res))
             print(f"OK {v.name} -> Buffer post {res['post']['id']} ({res['post']['status']})")
