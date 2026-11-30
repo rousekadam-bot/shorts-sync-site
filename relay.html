@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>relay</title><body>relay
+<script>
+(async()=>{
+  const f=new URLSearchParams(location.search).get('f');
+  const send=(m,t)=>{try{window.opener&&window.opener.postMessage(m,'*',t||[])}catch(e){}};
+  if(!window.opener){document.body.textContent='no opener';return}
+  try{
+    const r=await fetch(f,{cache:'no-store'}); const b=await r.arrayBuffer();
+    send({relay:'file',name:f.split('/').pop(),buf:b},[b]);
+    document.body.textContent='sent '+b.byteLength;
+  }catch(e){send({relay:'err',msg:String(e)});document.body.textContent='err '+e}
+})();
+</script>
