@@ -74,8 +74,8 @@ def main():
 
     # úklid: soubory odeslané před víc než 3 dny smazat z fronty
     for p in posted:
-        if datetime.fromisoformat(p["at"]) < now - timedelta(days=3):
-            for f in (QUEUE / p["file"], (QUEUE / p["file"]).with_suffix(".txt")):
+        if datetime.fromisoformat(p.get("due") or p["at"]) < now - timedelta(days=3):
+            for f in (QUEUE / p["file"], (QUEUE / p["file"]).with_suffix(".txt"), (QUEUE / p["file"]).with_suffix(".when")):
                 if f.exists():
                     f.unlink()
                     print(f"Úklid: {f}")
@@ -97,17 +97,21 @@ def main():
             print(f"CHYBA {v.name}: odkaz {url} zatím nefunguje (GitHub Pages)", file=sys.stderr)
             failed = True
             continue
+        when = v.with_suffix('.when')
+        inp = {"text": text, "channelId": channel, "schedulingType": "automatic", "mode": mode, "assets": {"video": {"url": url}}}
+        if when.exists():
+            inp["mode"] = "customScheduled"
+            inp["dueAt"] = when.read_text().strip()
         try:
             res = gql("""mutation($i: CreatePostInput!) {
                 createPost(input: $i) {
                   ... on PostActionSuccess { post { id status } }
                   ... on MutationError { message }
-                } }""", {"i": {"text": text, "channelId": channel, "schedulingType": "automatic",
-                               "mode": mode, "assets": {"video": {"url": url}}}})["createPost"]
+                } }""", {"i": inp})["createPost"]
             if "post" not in res:
                 raise RuntimeError(res.get("message", res))
             print(f"OK {v.name} -> Buffer post {res['post']['id']} ({res['post']['status']})")
-            posted.append({"file": v.name, "at": now.isoformat(), "buffer_id": res["post"]["id"]})
+            posted.append({"file": v.name, "at": now.isoformat(), "due": inp.get("dueAt"), "buffer_id": res["post"]["id"]})
             POSTED.write_text(json.dumps(posted, indent=2, ensure_ascii=False))
         except Exception as e:  # noqa: BLE001
             failed = True
