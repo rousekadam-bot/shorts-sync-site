@@ -1,0 +1,42 @@
+name: TikTok přes Buffer
+
+on:
+  push:
+    paths: ['queue/**']      # nové video ve frontě = hned poslat
+  workflow_dispatch: {}
+  schedule:
+    - cron: "41 */6 * * *"   # záložní kontrola + úklid
+
+permissions:
+  contents: write
+
+concurrency:
+  group: buffer
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Poslat na TikTok
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_CHANNEL_ID: ${{ vars.BUFFER_CHANNEL_ID }}
+          BUFFER_MODE: ${{ vars.BUFFER_MODE || 'shareNow' }}
+        run: python buffer_post.py
+      - name: Uložit stav
+        if: always()
+        run: |
+          git config user.name "buffer-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A posted.json queue
+          if ! git diff --cached --quiet; then
+            git commit -m "Stav fronty Buffer"
+            git pull --rebase -q
+            git push
+          fi
