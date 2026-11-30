@@ -2,8 +2,8 @@
 <script>
 (async()=>{
   const f=new URLSearchParams(location.search).get('f');
-  const send=(m,t)=>{try{window.opener&&window.opener.postMessage(m,'*',t||[])}catch(e){}};
-  if(!window.opener){document.body.textContent='no opener';return}
+  const tgt=window.opener||(window.parent!==window?window.parent:null);const send=(m,t)=>{try{tgt&&tgt.postMessage(m,'*',t||[])}catch(e){}};
+  if(!tgt){document.body.textContent='no opener';return}
   try{
     const r=await fetch(f,{cache:'no-store'}); const b=await r.arrayBuffer();
     send({relay:'file',name:f.split('/').pop(),buf:b},[b]);
