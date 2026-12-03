@@ -1,18 +1,7 @@
 name: TikTok přes Buffer
 
 on:
-  push:
-    paths: ['queue/**']      # nové video ve frontě = hned poslat
-  workflow_dispatch: {}
-  schedule:
-    - cron: "41 */6 * * *"   # záložní kontrola + úklid
-
-permissions:
-  contents: write
-
-concurrency:
-  group: buffer
-  cancel-in-progress: false
+  workflow_dispatch:   # VYPNUTO na přání Adama (3. 12.) – žádný push ani cron
 
 jobs:
   post:

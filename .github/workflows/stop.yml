@@ -1,0 +1,13 @@
+name: Zastavit Buffer (jednorazove)
+on:
+  push:
+    paths: ['stop_buffer.py']
+  workflow_dispatch:
+jobs:
+  stop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install requests && python stop_buffer.py
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
